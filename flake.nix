@@ -127,6 +127,10 @@
               hash = "sha256-I2DdWEZTL+WY++OIE11Ej7liwlXzwvC+5T0vOBk+dfc=";
             };
             cargoHash = "sha256-5IJP3ZwCqOcyM3RKVU9Terc9LSheCcS5BMNimuLb7AE=";
+            # The only test sets the linker in Cargo's config and expects the
+            # build to use it. Nixpkgs sets the linker by environment variable,
+            # which wins over config, so the test cannot pass here.
+            doCheck = false;
           };
 
           # Wrapper that injects RUSTUP_TOOLCHAIN when the nix-built dylint-link runs.
