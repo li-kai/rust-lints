@@ -581,7 +581,7 @@ settings. Key options:
 
 - `check.overrideCommand` — runs clippy + dylint via `scripts/ra-check.sh`
 - `rustc.source: "discover"` — resolves `rustc_private` crates from the sysroot
-  (requires the `rustc-dev` component in your toolchain)
+  (requires the `rustc-dev` and `llvm-tools` components in your toolchain)
 
 ### Claude Code
 

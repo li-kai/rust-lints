@@ -182,6 +182,7 @@ The `packages.default` derivation must produce two things:
 |---|---|---|
 | Rust nightly (`nightly-2026-09-01`) | Compile the cdylib and driver against `rustc_private` APIs | fenix (already in our flake) |
 | `rustc-dev` | Provide `rustc_driver` and compiler internals for linking | fenix toolchain components |
+| `llvm-tools` | Provide `libLLVM`, which linking against `rustc_driver` needs | fenix toolchain components |
 | `dylint-link` | Custom linker required by `.cargo/config.toml` | Built from crates.io |
 | `rustup` shim | `dylint-link` calls `rustup which rustc` internally | Already in our flake |
 | Prefetched clippy source | `dylint_driver`'s build script clones rust-clippy to extract symbols from `clippy_utils/src/sym.rs`; Nix builds have no network access | `fetchFromGitHub` at the rev from `Cargo.toml` |
