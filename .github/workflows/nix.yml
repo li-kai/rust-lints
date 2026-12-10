@@ -23,12 +23,11 @@ jobs:
       - name: Build
         # Naming bash turns on pipefail, so a failed build fails the job.
         shell: bash
-        run: nix build --print-build-logs --print-out-paths | tee /tmp/nix-out
+        run: nix build .#default .#cargo-dylint --no-link --print-build-logs --print-out-paths | tee /tmp/nix-out
       - name: Check that the packaged lints run
         run: nix develop .#consumer --command scripts/check-packaged-lints.sh
       - name: Push output to cachix
         if: github.event_name == 'push'
-        # Push only our output store path — not the full closure.
-        # The fenix nightly toolchain is pulled from fenix.cachix.org by
-        # consumers, not from our cache.
+        # Push the lints and cargo-dylint, the two packages consumers need.
+        # Cachix also uploads what they depend on, including the toolchain.
         run: cachix push li-kai $(cat /tmp/nix-out)

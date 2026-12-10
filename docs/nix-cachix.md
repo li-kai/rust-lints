@@ -28,10 +28,9 @@ Copy from treetok's `flake.nix` — identical config:
 
 ## CI: build and push
 
-The CI workflow builds and then explicitly pushes only the output store path.
-`cachix-action` is configured with `skipPush: true` so the daemon does not
-auto-push everything (which would include the fenix toolchain). Instead, the
-explicit `cachix push` targets just our output:
+The CI workflow builds `packages.default` and `packages.cargo-dylint`, then
+pushes both. `cachix-action` is configured with `skipPush: true` so build-only
+dependencies are not uploaded:
 
 See [`.github/workflows/nix.yml`](../.github/workflows/nix.yml) for the full
 workflow.
@@ -59,11 +58,9 @@ Our artifacts are small, but the transitive closure is not:
 |---|---|---|
 | `librust_lints@<toolchain>.<ext>` | ~5–15 MB | yes |
 | `dylint-driver` binary | ~10–20 MB | yes |
-| **Our outputs total** | **~15–35 MB** | × 2–4 platforms |
+| **Lints and driver total** | **~15–35 MB** | × 2–4 platforms |
 | fenix nightly toolchain (with `rustc-dev`) | ~500 MB – 1 GB | × 2–4 platforms |
 
-**Push only our output store path, not the full closure.** Capture the
-output path from `nix build --print-out-paths` and push just that (not
-`--watch-store` or `nix-store -qR`). This avoids caching the fenix
-toolchain through our cache. Consumers pull the toolchain from
-[fenix's own cache](https://fenix.cachix.org) instead.
+`cachix push` uploads each path with its runtime dependencies, so the nightly
+toolchain is in our cache too. Both packages use the same toolchain, so it is
+stored once per platform.
