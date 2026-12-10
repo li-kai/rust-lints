@@ -24,16 +24,8 @@ jobs:
         # Naming bash turns on pipefail, so a failed build fails the job.
         shell: bash
         run: nix build --print-build-logs --print-out-paths | tee /tmp/nix-out
-      - name: Check that the driver finds its libraries
-        if: runner.os == 'Linux'
-        shell: bash
-        run: |
-          libraries=$(ldd "$(cat /tmp/nix-out)"/drivers/*/dylint-driver)
-          echo "$libraries"
-          if grep -q "not found" <<< "$libraries"; then
-            echo "::error::dylint-driver is missing a shared library"
-            exit 1
-          fi
+      - name: Check that the packaged lints run
+        run: nix develop --command scripts/check-packaged-lints.sh
       - name: Push output to cachix
         if: github.event_name == 'push'
         # Push only our output store path — not the full closure.
