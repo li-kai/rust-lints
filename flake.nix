@@ -93,15 +93,22 @@
               # fenix leaves that copy unable to find libLLVM. Cargo puts that
               # directory on LD_LIBRARY_PATH for build scripts, so a rustc they
               # run loads the broken copy. Point it at the working one in lib.
+              #
+              # Linking against librustc_driver looks for libLLVM in the same
+              # directory, where only the llvm-tools component installs it.
               pkgs.lib.optionalAttrs pkgs.stdenv.hostPlatform.isLinux {
                 buildCommand = old.buildCommand + ''
-                  for copy in $out/lib/rustlib/${toolchain.target}/lib/librustc_driver-*.so; do
+                  target_lib=$out/lib/rustlib/${toolchain.target}/lib
+                  for copy in "$target_lib"/librustc_driver-*.so; do
                     working="$out/lib/$(basename "$copy")"
                     if [ ! -e "$working" ]; then
                       echo "ERROR: $copy has no counterpart in $out/lib" >&2
                       exit 1
                     fi
                     ln -sf "$working" "$copy"
+                  done
+                  for library in $out/lib/libLLVM*; do
+                    ln -sf "$library" "$target_lib/"
                   done
                 '';
               }
