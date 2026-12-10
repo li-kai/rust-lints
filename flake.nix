@@ -87,7 +87,25 @@
                 }).rust-std
               ) extraRustTargets;
             in
-            fenixPkgs.combine ([ hostToolchain ] ++ targetStdlibs);
+            (fenixPkgs.combine ([ hostToolchain ] ++ targetStdlibs)).overrideAttrs (
+              old:
+              # rustc-dev ships its own librustc_driver under lib/rustlib, and
+              # fenix leaves that copy unable to find libLLVM. Cargo puts that
+              # directory on LD_LIBRARY_PATH for build scripts, so a rustc they
+              # run loads the broken copy. Point it at the working one in lib.
+              pkgs.lib.optionalAttrs pkgs.stdenv.hostPlatform.isLinux {
+                buildCommand = old.buildCommand + ''
+                  for copy in $out/lib/rustlib/${toolchain.target}/lib/librustc_driver-*.so; do
+                    working="$out/lib/$(basename "$copy")"
+                    if [ ! -e "$working" ]; then
+                      echo "ERROR: $copy has no counterpart in $out/lib" >&2
+                      exit 1
+                    fi
+                    ln -sf "$working" "$copy"
+                  done
+                '';
+              }
+            );
 
           rustToolchain = mkRustToolchain { };
 
