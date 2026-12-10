@@ -142,10 +142,25 @@
             exec ${dylintLink}/bin/dylint-link "$@"
           '';
 
-          # Note: cargo-dylint is not packaged as a Nix derivation because its
-          # transitive dep `dylint` has a build.rs that expects a `../driver`
-          # sibling directory, which doesn't exist when building from crates.io.
-          # Instead it's installed via `cargo install` in the shell hook.
+          # cargo-dylint: the `cargo dylint` subcommand that consumers run.
+          # Dylint needs a newer Rust than the stable one in Nixpkgs.
+          cargoDylint = rustPlatformNightly.buildRustPackage {
+            pname = "cargo-dylint";
+            version = dylintVersion;
+            src = pkgs.fetchCrate {
+              pname = "cargo-dylint";
+              version = dylintVersion;
+              hash = "sha256-ZSQyGdBvhDTLam8b/B+LW5WuIog0T6kjUGAY3DpuLN4=";
+            };
+            cargoHash = "sha256-djxEyVPoFysY615fmXqTyN8AIPKx1oEMirEBsC9LoOw=";
+            # Without this, Dylint's build script wants the driver's source in a
+            # sibling directory, which the published crate does not have.
+            buildFeatures = [ "dylint/__driver_from_crates_io" ];
+            nativeBuildInputs = [ pkgs.pkg-config ];
+            buildInputs = [ pkgs.zlib ] ++ darwinInputs;
+            # The tests need network access and a rustup toolchain.
+            doCheck = false;
+          };
 
           # Custom rustPlatform backed by the fenix nightly toolchain.
           # Required for dylint-driver, which links against rustc_driver from the sysroot.
@@ -301,12 +316,11 @@
                 DYLINT_DRIVER_PATH = "${rustLints}/drivers";
                 RUSTUP_TOOLCHAIN = toolchain.full;
                 shellHook =
-                  renderTemplate ./nix/cargo-dylint-shell-hook.sh {
+                  renderTemplate ./nix/dev-shell-hook.sh {
                     RUST_TOOLCHAIN_BIN = "${shellRustToolchain}/bin";
                     RUSTUP_SHIM_BIN = "${rustupShim}/bin";
                     RUSTC_BIN = "${shellRustToolchain}/bin/rustc";
-                    CARGO_BIN = "${shellRustToolchain}/bin/cargo";
-                    DYLINT_VERSION = dylintVersion;
+                    CARGO_DYLINT_BIN = "${cargoDylint}/bin";
                   }
                 + pkgs.lib.optionalString (shellHook != "") "\n${shellHook}\n";
               }
@@ -352,6 +366,10 @@
                 fi
               '';
             };
+
+            # The shell consumers get, without this repository's own tools. CI
+            # runs the packaged lints in it.
+            devShells.consumer = mkDevShell { };
 
             checks.dylint-version-compat = pkgs.runCommand "dylint-version-compat" { } ''
               [ "${dylintVersion}" = "${dylintMeta.version}" ]
