@@ -331,6 +331,8 @@
 
           outputs = {
             packages.default = rustLints;
+            # Published so consumers of mkDevShell do not compile it.
+            packages.cargo-dylint = cargoDylint;
 
             devShells.default = mkDevShell {
               packages = [

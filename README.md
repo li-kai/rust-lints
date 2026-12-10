@@ -449,8 +449,8 @@ This makes `cargo-dylint` clone and build the lints from source.
 ### Nix package
 
 If you use Nix, prefer the flake package instead of the Git source. CI builds
-`packages.default` for Linux and macOS and pushes the result to
-`li-kai.cachix.org`. That package contains the prebuilt lint library and the
+`packages.default` and `packages.cargo-dylint` for Linux and macOS and pushes
+them to `li-kai.cachix.org`. The default package contains the prebuilt lint library and the
 matching `dylint-driver`, so consumers do not need `rustup` or the pinned
 nightly toolchain installed separately.
 
