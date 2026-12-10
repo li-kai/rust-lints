@@ -242,6 +242,3 @@ artifacts.
 - **Non-nix consumers.** Teams using rustup can continue with `{ git = "..." }`
   — dylint builds from source and handles the driver automatically. For pre-built
   binaries outside nix, GitHub release artifacts are a separate concern.
-- **Pure Nix packaging of `cargo-dylint`.** The supported consumer interface is
-  the shell helper. Packaging `cargo-dylint` itself as a standalone derivation is
-  a separate concern.

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Check that the packaged lints run: lint a crate that breaks `debug_remnants`
-# and require the warning. Run inside the Nix dev shell, which sets
+# and require the warning. Run inside a Nix dev shell from mkDevShell, which sets
 # RUST_LINTS_LIB and DYLINT_DRIVER_PATH to the packaged library and driver.
 set -euo pipefail
 

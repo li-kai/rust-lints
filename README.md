@@ -498,7 +498,7 @@ nightly Rust toolchain and matching nightly `rust-analyzer`.
 `extraRustComponents` adds host-toolchain components on top of the required
 baseline for `cargo`, `clippy`, `rustfmt`, and the Dylint runtime.
 `extraRustTargets` adds target stdlibs such as `wasm32-unknown-unknown`.
-`cargo-dylint` remains managed by the shell hook; it is not a Rust component.
+The helper also packages `cargo-dylint`; it is not a Rust component.
 
 `rust-lints.lib.dylintVersion` remains stable for advanced consumers that need
 the raw CLI compatibility version. More detailed system-specific metadata is
