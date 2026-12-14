@@ -56,7 +56,7 @@ Dylint runtime environment instead of asking downstream repos to reconstruct it.
 
 ### The rustup problem (for nix)
 
-Normally, when dylint encounters a library tagged `@nightly-2026-09-01-<triple>`
+Normally, when dylint encounters a library tagged `@nightly-2026-11-26-<triple>`
 and has no matching driver, it uses **rustup** to:
 
 1. Install that nightly toolchain (if missing)
@@ -90,9 +90,9 @@ artifacts:
 ```
 $out/
   lib/
-    librust_lints@nightly-2026-09-01-x86_64-unknown-linux-gnu.so
+    librust_lints@nightly-2026-11-26-x86_64-unknown-linux-gnu.so
   drivers/
-    nightly-2026-09-01-x86_64-unknown-linux-gnu/
+    nightly-2026-11-26-x86_64-unknown-linux-gnu/
       dylint-driver
 ```
 
@@ -146,8 +146,8 @@ Dylint discovers libraries and drivers by filename/directory convention:
 
 | Artifact | Convention | Example |
 |---|---|---|
-| Library | `<DLL_PREFIX><name>@<toolchain><DLL_SUFFIX>` | `librust_lints@nightly-2026-09-01-x86_64-unknown-linux-gnu.so` |
-| Driver | `<toolchain>/dylint-driver` | `nightly-2026-09-01-x86_64-unknown-linux-gnu/dylint-driver` |
+| Library | `<DLL_PREFIX><name>@<toolchain><DLL_SUFFIX>` | `librust_lints@nightly-2026-11-26-x86_64-unknown-linux-gnu.so` |
+| Driver | `<toolchain>/dylint-driver` | `nightly-2026-11-26-x86_64-unknown-linux-gnu/dylint-driver` |
 
 The `@toolchain` tag in the library filename is how dylint knows which driver to
 pair it with. `dylint-link` applies it at link time.
@@ -181,7 +181,7 @@ The `packages.default` derivation must produce two things:
 
 | Dependency | Why | Source |
 |---|---|---|
-| Rust nightly (`nightly-2026-09-01`) | Compile the cdylib and driver against `rustc_private` APIs | fenix (already in our flake) |
+| Rust nightly (`nightly-2026-11-26`) | Compile the cdylib and driver against `rustc_private` APIs | fenix (already in our flake) |
 | `rustc-dev` | Provide `rustc_driver` and compiler internals for linking | fenix toolchain components |
 | `llvm-tools` | Provide `libLLVM`, which linking against `rustc_driver` needs | fenix toolchain components |
 | `dylint-link` | Custom linker required by `.cargo/config.toml` | Built from crates.io |

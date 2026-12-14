@@ -1,7 +1,9 @@
 use clippy_utils::diagnostics::span_lint_and_help;
-use rustc_hir::{Item, ItemKind, UseKind};
+use rustc_hir::{Item, UseKind};
 use rustc_lint::{LateContext, LateLintPass};
 use rustc_span::kw;
+
+use super::hir_refs;
 
 rustc_lint::declare_lint! {
     /// Forbids glob imports (`use foo::*`) and renamed imports (`use foo::Bar as Baz`).
@@ -37,33 +39,30 @@ impl<'tcx> LateLintPass<'tcx> for UnclearExports {
             return;
         }
 
-        let ItemKind::Use(path, kind) = &item.kind else {
-            return;
-        };
-
-        if *kind == UseKind::Glob {
-            span_lint_and_help(cx, UNCLEAR_EXPORTS, item.span, GLOB_MSG, None, GLOB_HELP);
-            return;
-        }
-
-        // `Bar as _` is the idiomatic way to import a trait for its methods
-        // without binding the name — not a rename.
-        if let UseKind::Single(bound_ident) = *kind {
-            if let Some(last_seg) = path.segments.last() {
-                let original = last_seg.ident.name;
-                let bound = bound_ident.name;
-                if original != bound && bound != kw::Underscore {
-                    span_lint_and_help(
-                        cx,
-                        UNCLEAR_EXPORTS,
-                        item.span,
-                        RENAME_MSG,
-                        None,
-                        RENAME_HELP,
-                    );
+        hir_refs::for_each_use_tree(item, |tree, _, span| match tree.kind {
+            UseKind::Glob => {
+                span_lint_and_help(cx, UNCLEAR_EXPORTS, span, GLOB_MSG, None, GLOB_HELP);
+            }
+            // `Bar as _` is the idiomatic way to import a trait for its methods
+            // without binding the name — not a rename.
+            UseKind::Single(bound_ident) => {
+                if let Some(last_seg) = tree.prefix.segments.last() {
+                    let original = last_seg.ident.name;
+                    let bound = bound_ident.name;
+                    if original != bound && bound != kw::Underscore {
+                        span_lint_and_help(
+                            cx,
+                            UNCLEAR_EXPORTS,
+                            span,
+                            RENAME_MSG,
+                            None,
+                            RENAME_HELP,
+                        );
+                    }
                 }
             }
-        }
+            UseKind::Nested { .. } => {}
+        });
     }
 }
 

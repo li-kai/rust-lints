@@ -51,7 +51,7 @@
           # Parse channel from rust-toolchain to avoid duplicating the nightly date.
           toolchain = rec {
             channel = rustToolchainToml.toolchain.channel;
-            sha256 = "sha256-wBCNU5N9ftXKTMzvUW3xolIXmK5Z/93SdAxK1sMRDxQ=";
+            sha256 = "sha256-SMBrQO4Rlye0bGUvP4W9eovqWsAgVHkPM2DR2ghsNgM=";
             target = pkgs.stdenv.hostPlatform.rust.rustcTarget;
             # RUSTUP_TOOLCHAIN must include the target triple for dylint's parse_toolchain()
             full = "${channel}-${target}";
@@ -178,7 +178,7 @@
             owner = "rust-lang";
             repo = "rust-clippy";
             rev = clippyRev;
-            hash = "sha256-MtsLpMPbOneI5kDFYIrtM951EAyXPm26kTJN0J14qJw=";
+            hash = "sha256-L08xLfJWszkEpWhm62qfKCV90XY9LfSgFsqcxLd893o=";
           };
 
           # Git wrapper that intercepts clone/checkout of rust-clippy and serves

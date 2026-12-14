@@ -4,8 +4,8 @@ use clippy_utils::diagnostics::span_lint_and_help;
 use clippy_utils::ty::implements_trait;
 use clippy_utils::visitors::for_each_expr_without_closures;
 use clippy_utils::{is_def_id_trait_method, is_entrypoint_fn, is_in_cfg_test, return_ty};
+use rustc_attr_ir::lang_items::LangItem;
 use rustc_data_structures::fx::FxHashMap;
-use rustc_hir::attrs::lang_items::LangItem;
 use rustc_hir::def_id::ModId;
 use rustc_hir::intravisit::FnKind;
 use rustc_hir::{Body, ExprKind, FnDecl, Item, ItemKind};
@@ -222,7 +222,7 @@ impl ProperErrorType {
             if let (Some(error_tid), ty::Adt(_, args)) = (error_trait_id, self_ty.kind()) {
                 for variant in adt_def.variants() {
                     for field in &variant.fields {
-                        let field_ty = unnormalized::field_ty(cx.tcx, field, args);
+                        let field_ty = unnormalized::field_ty(cx.tcx, field, *args);
                         if implements_trait(cx, field_ty, error_tid, &[]) {
                             source_field_names.push(field.name);
                         }

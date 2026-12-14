@@ -13,7 +13,7 @@ resolver = "3"
 crate-type = ["cdylib"]
 
 [dependencies]
-clippy_utils = { git = "https://github.com/rust-lang/rust-clippy", rev = "7a7ce1463a84f0a3a9cf01dc03c2c9186c5a109c" }
+clippy_utils = { git = "https://github.com/rust-lang/rust-clippy", rev = "3bbf2dbd0461a63759b37057cd2ebdd772a4b5ae" }
 dylint_linting = "=6.6.0"
 serde = { version = "1", features = ["derive"] }
 

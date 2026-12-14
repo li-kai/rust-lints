@@ -1,8 +1,8 @@
 use std::collections::VecDeque;
 
 use clippy_utils::diagnostics::span_lint_hir_and_then;
+use rustc_attr_ir::lang_items::LangItem;
 use rustc_data_structures::fx::{FxHashMap, FxHashSet};
-use rustc_hir::attrs::lang_items::LangItem;
 use rustc_hir::{ExprKind, ImplItemKind, Item, ItemKind, Safety};
 use rustc_lint::{LateContext, LateLintPass};
 use rustc_middle::ty::{self, Ty};
@@ -232,7 +232,7 @@ impl UnsafeSendThreadAffineDrop {
             }
             ty::Adt(adt, args) => Box::new(
                 adt.all_fields()
-                    .map(move |field| unnormalized::field_ty(cx.tcx, field, args)),
+                    .map(move |field| unnormalized::field_ty(cx.tcx, field, *args)),
             ),
             ty::Array(element, _) | ty::Slice(element) => Box::new(std::iter::once(*element)),
             ty::Tuple(elements) => Box::new(elements.iter()),
@@ -289,7 +289,7 @@ impl<'tcx> LateLintPass<'tcx> for UnsafeSendThreadAffineDrop {
         } else {
             for variant in adt.variants() {
                 for field in &variant.fields {
-                    let field_ty = unnormalized::field_ty(cx.tcx, field, args);
+                    let field_ty = unnormalized::field_ty(cx.tcx, field, *args);
                     if let Some((contract_path, reason, ownership_path)) =
                         self.find_thread_affine_type(cx, field_ty)
                     {

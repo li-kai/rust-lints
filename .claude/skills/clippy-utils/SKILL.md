@@ -4,10 +4,10 @@ description: Reference for clippy_utils and rustc internals used in this repo's 
 user-invocable: false
 ---
 
-# clippy_utils 0.1.100 (nightly 1.100) — lint-writing reference
+# clippy_utils 0.1.102 (nightly 1.102) — lint-writing reference
 
-This repo pins `clippy_utils 0.1.100` on `rustc 1.100.0-nightly`
-(`nightly-2026-09-01`, see `rust-toolchain` and `Cargo.toml`). Many APIs from
+This repo pins `clippy_utils 0.1.102` on `rustc 1.102.0-nightly`
+(`nightly-2026-11-26`, see `rust-toolchain` and `Cargo.toml`). Many APIs from
 older clippy_utils versions have been removed. **Verify availability before
 suggesting an import** — check `src/lints/` for a working example first.
 
@@ -58,17 +58,19 @@ Other:
 
 ## Compiler API shapes on this toolchain
 
-These changed between nightly 1.95 and 1.100. Code written from memory of the
+These changed between nightly 1.95 and 1.102. Code written from memory of the
 older shapes will not compile.
 
-| Area | Shape on 1.100 |
+| Area | Shape on 1.102 |
 |---|---|
-| Declaring a lint | `rustc_lint::declare_lint!` and `rustc_lint::impl_lint_pass!` (see `debug_remnants.rs`) |
+| Declaring a lint | `rustc_lint::declare_lint!` and `rustc_lint::impl_lint_pass!` (see `debug_remnants.rs`); needs `#![feature(default_field_values)]` in `src/lib.rs` |
 | Registering a pass | Add the constructor to the `register_late_passes!` list in `src/lib.rs`. It expands to `lint_store.register_late_lint_pass(Box::new(\|_\| Box::new(pass)))` |
-| `LangItem` | `rustc_hir::attrs::lang_items::LangItem` |
+| `LangItem` | `rustc_attr_ir::lang_items::LangItem` |
 | `type_of` / `fn_sig` / `FieldDef::ty` | Return `ty::Unnormalized` (`type_of` and `fn_sig` after `instantiate_identity()`); go through `unnormalized::{type_of, fn_sig, field_ty}` |
 | Visibility | `tcx.visibility` returns `ty::Visibility<ModId>`; test the crate root with `ModId::is_top_level_module` (see `vis_if_at_least_pub_crate` in `proper_error_type.rs`) |
 | Struct-like HIR and def kinds | `ItemKind::Trait { .. }`, `DefKind::Const { .. }` (see `topological_ordering.rs`) |
+| Generic arguments | `ty::GenericArgs<'tcx>` is a `Copy` handle; `GenericArgsRef` is gone |
+| `use` items | `ItemKind::Use(UseTree)`; a brace list is one item with `UseKind::Nested { items }`. Walk it with `hir_refs::for_each_use_tree` |
 
 ## Removed / unavailable APIs
 

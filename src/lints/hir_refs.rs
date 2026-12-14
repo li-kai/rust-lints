@@ -9,7 +9,7 @@ use clippy_utils::is_in_test;
 use clippy_utils::macros::expn_backtrace;
 use rustc_hir::def::Res;
 use rustc_hir::definitions::DefPathData;
-use rustc_hir::{Body, Expr, ExprKind, HirId, Item, ItemKind, Node};
+use rustc_hir::{Body, Expr, ExprKind, HirId, Item, ItemKind, Node, UseKind, UseTree};
 use rustc_lint::{LateContext, LintContext as _};
 use rustc_middle::ty::{self, TyCtxt};
 use rustc_span::def_id::DefId;
@@ -55,15 +55,56 @@ pub fn resolve_ty_def_id<'tcx>(
     }
 }
 
-/// Yields each `DefId` imported by a `use` item.
-pub fn for_each_use_def_id(item: &Item<'_>, mut cb: impl FnMut(DefId, HirId, Span)) {
-    if let ItemKind::Use(path, _) = &item.kind {
-        for res in path.res.iter().flatten() {
-            if let Res::Def(_, def_id) = res {
-                cb(*def_id, item.hir_id(), item.span);
-            }
+/// HIR keeps no span for a nested tree, so cover its path, and for a single
+/// import its binding too, so that `Foo as Bar` is covered whole.
+fn nested_use_tree_span(tree: &UseTree<'_>) -> Span {
+    match tree.kind {
+        UseKind::Single(ident) => tree.prefix.span.to(ident.span),
+        UseKind::Glob | UseKind::Nested { .. } => tree.prefix.span,
+    }
+}
+
+fn walk_use_tree<'hir>(
+    tree: &UseTree<'hir>,
+    hir_id: HirId,
+    span: Span,
+    cb: &mut impl FnMut(&UseTree<'hir>, HirId, Span),
+) {
+    cb(tree, hir_id, span);
+    if let UseKind::Nested { items } = tree.kind {
+        for (nested, nested_hir_id, _) in items {
+            walk_use_tree(nested, *nested_hir_id, nested_use_tree_span(nested), cb);
         }
     }
+}
+
+/// Calls `cb` on each tree of a `use` item, nested trees included, with the
+/// `HirId` and span that identify that tree.
+pub fn for_each_use_tree<'hir>(item: &Item<'hir>, mut cb: impl FnMut(&UseTree<'hir>, HirId, Span)) {
+    if let ItemKind::Use(tree) = &item.kind {
+        walk_use_tree(tree, item.hir_id(), item.span, &mut cb);
+    }
+}
+
+/// Yields each `DefId` imported by a `use` item, nested trees included.
+///
+/// A brace list's prefix counts only when the list is empty (`use foo::{};`).
+/// Otherwise the prefix is already part of each import in the list.
+pub fn for_each_use_def_id(item: &Item<'_>, mut cb: impl FnMut(DefId, HirId, Span)) {
+    for_each_use_tree(item, |tree, hir_id, span| {
+        let imports_prefix = match tree.kind {
+            UseKind::Nested { items } => items.is_empty(),
+            UseKind::Single(_) | UseKind::Glob => true,
+        };
+        if !imports_prefix {
+            return;
+        }
+        for res in tree.prefix.res.iter().flatten() {
+            if let Res::Def(_, def_id) = res {
+                cb(*def_id, hir_id, span);
+            }
+        }
+    });
 }
 
 /// Returns `true` if the receiver type of a method call is `Option` or `Result`.

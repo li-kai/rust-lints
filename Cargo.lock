@@ -176,8 +176,8 @@ checksum = "9330f8b2ff13f34540b44e946ef35111825727b38d33286ef986142615121801"
 
 [[package]]
 name = "clippy_utils"
-version = "0.1.100"
-source = "git+https://github.com/rust-lang/rust-clippy?rev=7a7ce1463a84f0a3a9cf01dc03c2c9186c5a109c#7a7ce1463a84f0a3a9cf01dc03c2c9186c5a109c"
+version = "0.1.102"
+source = "git+https://github.com/rust-lang/rust-clippy?rev=3bbf2dbd0461a63759b37057cd2ebdd772a4b5ae#3bbf2dbd0461a63759b37057cd2ebdd772a4b5ae"
 dependencies = [
  "arrayvec",
  "itertools",
