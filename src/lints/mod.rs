@@ -25,8 +25,8 @@ mod unnormalized;
 pub mod unsafe_send_thread_affine_drop;
 pub mod unstructured_log_fields;
 
-use core::cell::RefCell;
 use std::collections::{HashMap, HashSet};
+use std::sync::{LazyLock, Mutex, MutexGuard, PoisonError};
 
 use rustc_span::Symbol;
 
@@ -45,11 +45,21 @@ pub struct DeriveInfo {
     pub is_bon_builder: bool,
 }
 
-thread_local! {
-    /// Maps struct names to the set of derives found on them during the
-    /// pre-expansion pass.  Populated by [`BonBuilderCollector`] and consumed
-    /// via [`has_any_derive`] / [`has_bon_builder`].
-    pub static STRUCT_DERIVES: RefCell<HashMap<Symbol, HashSet<DeriveInfo>>> = RefCell::new(HashMap::new());
+/// Maps struct names to the set of derives found on them during the
+/// pre-expansion pass.  Populated by [`BonBuilderCollector`] and consumed
+/// via [`has_any_derive`] / [`has_bon_builder`].
+///
+/// Shared across threads: with the parallel front end, the late passes that
+/// read this can run on a different thread from the pre-expansion pass.
+pub static STRUCT_DERIVES: LazyLock<Mutex<HashMap<Symbol, HashSet<DeriveInfo>>>> =
+    LazyLock::new(Mutex::default);
+
+/// Locks [`STRUCT_DERIVES`]. A panic while holding the lock cannot leave the
+/// map half-updated in a way that matters to a lint, so poisoning is ignored.
+pub fn struct_derives() -> MutexGuard<'static, HashMap<Symbol, HashSet<DeriveInfo>>> {
+    STRUCT_DERIVES
+        .lock()
+        .unwrap_or_else(PoisonError::into_inner)
 }
 
 /// Returns `true` if any of the given derive names were found (by *last path
@@ -58,11 +68,9 @@ thread_local! {
 /// Matching is by last segment so that, e.g., `Default` matches both
 /// `#[derive(Default)]` and `#[derive(std::default::Default)]`.
 pub fn has_any_derive(name: Symbol, derives: &[Symbol]) -> bool {
-    STRUCT_DERIVES.with(|map| {
-        map.borrow()
-            .get(&name)
-            .is_some_and(|set| set.iter().any(|info| derives.contains(&info.last_segment)))
-    })
+    struct_derives()
+        .get(&name)
+        .is_some_and(|set| set.iter().any(|info| derives.contains(&info.last_segment)))
 }
 
 /// Returns `true` if a struct with the given name was found to have
@@ -77,9 +85,7 @@ pub fn has_any_derive(name: Symbol, derives: &[Symbol]) -> bool {
 /// both will be treated identically.  Switching to a `LateLintPass` would fix
 /// this at the cost of not seeing derives consumed by macro expansion.
 pub fn has_bon_builder(name: Symbol) -> bool {
-    STRUCT_DERIVES.with(|map| {
-        map.borrow()
-            .get(&name)
-            .is_some_and(|set| set.iter().any(|info| info.is_bon_builder))
-    })
+    struct_derives()
+        .get(&name)
+        .is_some_and(|set| set.iter().any(|info| info.is_bon_builder))
 }

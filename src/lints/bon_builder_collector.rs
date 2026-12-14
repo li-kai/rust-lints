@@ -2,7 +2,7 @@ use rustc_ast::{Item, ItemKind, MetaItem, MetaItemInner};
 use rustc_lint::{EarlyContext, EarlyLintPass};
 use rustc_span::symbol::sym;
 
-use super::{DeriveInfo, STRUCT_DERIVES};
+use super::{DeriveInfo, struct_derives};
 
 rustc_lint::declare_lint! {
     /// Internal lint used to collect derive information from structs.
@@ -122,11 +122,9 @@ impl EarlyLintPass for BonBuilderCollector {
         if derives.is_empty() {
             return;
         }
-        STRUCT_DERIVES.with(|map| {
-            map.borrow_mut()
-                .entry(ident.name)
-                .or_default()
-                .extend(derives);
-        });
+        struct_derives()
+            .entry(ident.name)
+            .or_default()
+            .extend(derives);
     }
 }
