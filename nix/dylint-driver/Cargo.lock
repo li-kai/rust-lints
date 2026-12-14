@@ -141,9 +141,9 @@ dependencies = [
 
 [[package]]
 name = "dylint_driver"
-version = "6.4.0"
+version = "6.6.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "ba204ac50936277296512784d1dab8dda37289dfe5447f1a22366e3313c3589a"
+checksum = "eeb17ee7ed8c0c89dc6bb5d685208327984e089bfff8afc58ecf2af16a282f11"
 dependencies = [
  "anyhow",
  "dylint_internal",
@@ -159,9 +159,9 @@ dependencies = [
 
 [[package]]
 name = "dylint_internal"
-version = "6.4.0"
+version = "6.6.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "178088214594b0bb2b6e4bb4d6000d5e05528cf8a61099b860cfa2824db30ed4"
+checksum = "90467ae6b800f0de387561d408b1efd8f5bc823164bc44837f6667fb839172bd"
 dependencies = [
  "anyhow",
  "cargo_metadata",

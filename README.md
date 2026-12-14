@@ -615,7 +615,7 @@ Without Nix, install `dylint-link` and `cargo-dylint` at the Dylint version
 pinned in `Cargo.toml`:
 
 ```sh
-cargo install dylint-link@6.4.0 cargo-dylint@6.4.0
+cargo install dylint-link@6.6.0 cargo-dylint@6.6.0
 ```
 
 Build and test:

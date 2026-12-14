@@ -126,9 +126,9 @@
             src = pkgs.fetchCrate {
               pname = "dylint-link";
               version = dylintVersion;
-              hash = "sha256-I2DdWEZTL+WY++OIE11Ej7liwlXzwvC+5T0vOBk+dfc=";
+              hash = "sha256-a8l5dMg6JLvJqUgOsmt0VHAOrByqkV9mbE77NLASn8I=";
             };
-            cargoHash = "sha256-5IJP3ZwCqOcyM3RKVU9Terc9LSheCcS5BMNimuLb7AE=";
+            cargoHash = "sha256-+wKDTZrg/ofWUHZD06JAzCagKXs0nxQrNPeUjRJX6g8=";
             # The only test sets the linker in Cargo's config and expects the
             # build to use it. Nixpkgs sets the linker by environment variable,
             # which wins over config, so the test cannot pass here.
@@ -150,9 +150,9 @@
             src = pkgs.fetchCrate {
               pname = "cargo-dylint";
               version = dylintVersion;
-              hash = "sha256-ZSQyGdBvhDTLam8b/B+LW5WuIog0T6kjUGAY3DpuLN4=";
+              hash = "sha256-DPOD7c9QzHLv4ghD2dvHlcCoBmcc55wFAqd5pYdakuo=";
             };
-            cargoHash = "sha256-djxEyVPoFysY615fmXqTyN8AIPKx1oEMirEBsC9LoOw=";
+            cargoHash = "sha256-5adREzru1/nDuB2fAhOzTFLmXMbx73gVtq3bs/7JgKE=";
             # Without this, Dylint's build script wants the driver's source in a
             # sibling directory, which the published crate does not have.
             buildFeatures = [ "dylint/__driver_from_crates_io" ];
