@@ -216,25 +216,30 @@ impl<'tcx> LateLintPass<'tcx> for ModuleDependencies {
             return;
         }
 
-        for (source, deps) in &self.allow {
-            for target in deps {
-                if !self.used_edges.contains(&(*source, *target)) {
-                    span_lint_and_help(
-                        cx,
-                        MODULE_DEPENDENCIES_DEAD_EDGE,
-                        rustc_span::DUMMY_SP,
-                        format!(
-                            "allowlist declares `{source}` \u{2192} `{target}`, \
-                             but no such dependency exists in code"
-                        ),
-                        None,
-                        format!(
-                            "remove \"{target}\" from the `{source}` allowlist \
-                             in dylint.toml, or this edge is stale"
-                        ),
-                    );
-                }
-            }
+        // Report in name order: the hash order of interned names varies from
+        // run to run under the parallel front end.
+        let mut dead_edges: Vec<(Symbol, Symbol)> = self
+            .allow
+            .iter()
+            .flat_map(|(source, deps)| deps.iter().map(|target| (*source, *target)))
+            .filter(|edge| !self.used_edges.contains(edge))
+            .collect();
+        dead_edges.sort_by(|a, b| (a.0.as_str(), a.1.as_str()).cmp(&(b.0.as_str(), b.1.as_str())));
+        for (source, target) in dead_edges {
+            span_lint_and_help(
+                cx,
+                MODULE_DEPENDENCIES_DEAD_EDGE,
+                rustc_span::DUMMY_SP,
+                format!(
+                    "allowlist declares `{source}` \u{2192} `{target}`, \
+                     but no such dependency exists in code"
+                ),
+                None,
+                format!(
+                    "remove \"{target}\" from the `{source}` allowlist \
+                     in dylint.toml, or this edge is stale"
+                ),
+            );
         }
     }
 }

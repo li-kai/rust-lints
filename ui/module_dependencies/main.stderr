@@ -38,18 +38,18 @@ LL | |         }
    = help: if this dependency is architecturally correct, add "payments" to the `server` allowlist in dylint.toml under [module_dependencies.allow]
            if not, move the item to a module that `server` is allowed to depend on (currently: errors, types, utils)
 
+warning: allowlist declares `payments` → `errors`, but no such dependency exists in code
+   |
+   = help: remove "errors" from the `payments` allowlist in dylint.toml, or this edge is stale
+   = note: `#[warn(module_dependencies_dead_edge)]` on by default
+
 warning: allowlist declares `server` → `errors`, but no such dependency exists in code
    |
    = help: remove "errors" from the `server` allowlist in dylint.toml, or this edge is stale
-   = note: `#[warn(module_dependencies_dead_edge)]` on by default
 
 warning: allowlist declares `server` → `utils`, but no such dependency exists in code
    |
    = help: remove "utils" from the `server` allowlist in dylint.toml, or this edge is stale
-
-warning: allowlist declares `payments` → `errors`, but no such dependency exists in code
-   |
-   = help: remove "errors" from the `payments` allowlist in dylint.toml, or this edge is stale
 
 error: aborting due to 4 previous errors; 3 warnings emitted
 
