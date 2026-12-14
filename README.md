@@ -490,7 +490,7 @@ libraries named in your workspace metadata.
 
 `rust-lints.lib.mkDevShell` is the supported Nix consumer interface. It wires in
 the matching `cargo-dylint`, toolchain, `rustup` shim, `RUST_LINTS_LIB`, and
-`DYLINT_DRIVER_PATH` so downstream repos do not need to reproduce this
+`DYLINT_HOME` so downstream repos do not need to reproduce this
 repository's internal shell logic. Earlier versions set `DYLINT_LIBRARY_PATH`
 instead, which Dylint 6.4.0 deprecates. Entering that shell means using the pinned
 nightly Rust toolchain and matching nightly `rust-analyzer`.

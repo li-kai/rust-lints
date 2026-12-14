@@ -276,7 +276,7 @@
 
           # Combined package exposing both artifacts at the paths dylint expects:
           #   $out/lib/librust_lints@<toolchain>.<ext>    → cargo dylint --lib-path
-          #   $out/drivers/<toolchain>/dylint-driver       → DYLINT_DRIVER_PATH
+          #   $out/drivers/<toolchain>/dylint-driver       → DYLINT_HOME=$out
           rustLints = pkgs.symlinkJoin {
             name = "rust-lints";
             paths = [ rustLintsLib ];
@@ -313,7 +313,7 @@
                 # Dylint 6.4.0 deprecates DYLINT_LIBRARY_PATH; consumers pass
                 # this file to `cargo dylint --lib-path`.
                 RUST_LINTS_LIB = rustLintsLibFile;
-                DYLINT_DRIVER_PATH = "${rustLints}/drivers";
+                DYLINT_HOME = "${rustLints}";
                 RUSTUP_TOOLCHAIN = toolchain.full;
                 shellHook =
                   renderTemplate ./nix/dev-shell-hook.sh {

@@ -73,8 +73,9 @@ Dylint can load both pieces prebuilt:
   (Dylint 6.4.0 deprecates `DYLINT_LIBRARY_PATH`, the directory-based
   equivalent. Its suggested replacement, workspace metadata, names library
   packages that Dylint builds from source.)
-- **`DYLINT_DRIVER_PATH`** — directory containing pre-built driver binaries,
-  structured as `<toolchain>/dylint-driver`
+- **`DYLINT_HOME`** — directory whose `drivers` subdirectory holds pre-built
+  driver binaries, structured as `drivers/<toolchain>/dylint-driver`. (Dylint
+  6.5.0 deprecates `DYLINT_DRIVER_PATH`, which named `drivers` directly.)
 
 With both, dylint does not need rustup to discover or build a driver. It
 finds the pre-built library, matches it to the pre-built driver, and runs. In
@@ -123,7 +124,7 @@ The supported Nix interface is a public shell helper:
 
 The consumer then runs `cargo dylint --all --lib-path "$RUST_LINTS_LIB"`. The
 helper shell provides the matching `cargo-dylint`, toolchain, `rustup` shim,
-`RUST_LINTS_LIB` (the prebuilt library's path), and `DYLINT_DRIVER_PATH`. The
+`RUST_LINTS_LIB` (the prebuilt library's path), and `DYLINT_HOME`. The
 consumer project can keep its own normal Rust workflow outside that shell.
 
 Configuration via `dylint.toml` works exactly as before — it's read at lint
