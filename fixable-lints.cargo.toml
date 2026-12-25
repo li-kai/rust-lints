@@ -1,7 +1,7 @@
 # Auto-generated — do not edit manually.
 # MachineApplicable lints without Known problems/issues:
 # silent during dev, auto-fixed at commit time.
-# complexity (93 lints)
+# complexity (94 lints)
 bind_instead_of_map = "allow"
 bool_comparison = "allow"
 bytes_count_to_len = "allow"
@@ -84,6 +84,7 @@ strlen_on_c_strings = "allow"
 swap_with_temporary = "allow"
 transmutes_expressible_as_ptr_casts = "allow"
 unit_arg = "allow"
+unnecessary_as_slice = "allow"
 unnecessary_first_then_check = "allow"
 unnecessary_literal_unwrap = "allow"
 unnecessary_map_on_constructor = "allow"
@@ -116,7 +117,7 @@ suboptimal_flops = "allow"
 too_long_first_doc_paragraph = "allow"
 trait_duplication_in_bounds = "allow"
 unused_rounding = "allow"
-# pedantic (45 lints)
+# pedantic (46 lints)
 bool_to_int_with_if = "allow"
 borrow_as_ptr = "allow"
 cast_lossless = "allow"
@@ -130,6 +131,7 @@ explicit_into_iter_loop = "allow"
 filter_map_next = "allow"
 flat_map_option = "allow"
 if_not_else = "allow"
+ifs_as_logical_ops = "allow"
 ignored_unit_patterns = "allow"
 implicit_clone = "allow"
 inconsistent_struct_constructor = "allow"
@@ -162,10 +164,9 @@ unnecessary_semicolon = "allow"
 unnecessary_trailing_comma = "allow"
 unnested_or_patterns = "allow"
 with_capacity_zero = "allow"
-# perf (17 lints)
+# perf (16 lints)
 cmp_owned = "allow"
 collapsible_str_replace = "allow"
-double_ended_iterator_last = "allow"
 extend_with_drain = "allow"
 large_const_arrays = "allow"
 manual_clear = "allow"

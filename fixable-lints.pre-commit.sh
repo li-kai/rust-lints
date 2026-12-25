@@ -48,7 +48,6 @@ cargo clippy --fix --allow-dirty --allow-staged -- \
   -W clippy::doc_comment_double_space_linebreaks \
   -W clippy::doc_lazy_continuation \
   -W clippy::double_comparisons \
-  -W clippy::double_ended_iterator_last \
   -W clippy::double_must_use \
   -W clippy::double_parens \
   -W clippy::duration_suboptimal_units \
@@ -75,6 +74,7 @@ cargo clippy --fix --allow-dirty --allow-staged -- \
   -W clippy::identity_op \
   -W clippy::if_not_else \
   -W clippy::if_then_some_else_none \
+  -W clippy::ifs_as_logical_ops \
   -W clippy::ignored_unit_patterns \
   -W clippy::implicit_clone \
   -W clippy::implicit_return \
@@ -285,6 +285,7 @@ cargo clippy --fix --allow-dirty --allow-staged -- \
   -W clippy::unchecked_time_subtraction \
   -W clippy::unicode_not_nfc \
   -W clippy::unit_arg \
+  -W clippy::unnecessary_as_slice \
   -W clippy::unnecessary_clippy_cfg \
   -W clippy::unnecessary_fallible_conversions \
   -W clippy::unnecessary_first_then_check \
