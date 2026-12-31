@@ -113,8 +113,14 @@
           # Crane lib configured to use the fenix nightly toolchain.
           craneLib = (crane.mkLib pkgs).overrideToolchain rustToolchain;
 
-          # Filtered source used by both vendoring and the cdylib build.
-          cargoSrc = craneLib.cleanCargoSource ./.;
+          # Filtered source used by both vendoring and the cdylib build. The
+          # generated lint list is left out, so updating it keeps the cached build.
+          cargoSrc = craneLib.cleanCargoSource (
+            pkgs.lib.fileset.toSource {
+              root = ./.;
+              fileset = pkgs.lib.fileset.difference ./. ./fixable-lints.cargo.toml;
+            }
+          );
 
           darwinInputs = pkgs.lib.optionals pkgs.stdenv.isDarwin [ pkgs.libiconv ];
 
